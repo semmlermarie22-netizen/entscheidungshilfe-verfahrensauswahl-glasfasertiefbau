@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entscheidungshilfe Glasfasertiefbau – Version 17</title>
+<style>
+:root{--b1:#173f6f;--b2:#285e99;--bg:#f4f6f8;--line:#d7dce3;--txt:#1f2937;--muted:#6b7280;--green:#16743a;--red:#b42318;--orange:#a15c00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--txt)}
+header{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;padding:28px 18px 30px;text-align:center}header h1{margin:0 0 10px;font-size:31px}header p{margin:0;font-size:16px}
+main{max-width:1040px;margin:24px auto 48px;padding:0 14px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:22px;margin-bottom:18px}
+h2{color:#163d68;font-size:22px;margin:0 0 20px}h3{font-size:17px;margin:18px 0 10px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.field{display:flex;flex-direction:column;gap:7px}label{font-weight:700;font-size:14px}
+input,select{width:100%;border:1px solid #cfd5dc;border-radius:7px;padding:10px 12px;background:#fff;font-size:14px;color:var(--txt)}input:focus,select:focus{outline:2px solid rgba(42,103,164,.2);border-color:#2a67a4}.buttons{display:flex;gap:12px;margin-top:18px}button{border:none;border-radius:7px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer}.primary{background:#275d96;color:#fff}.secondary{background:#707b8a;color:#fff}
+.summary{background:#eaf4fc;border:1px solid #c4d9ec;border-radius:8px;padding:15px;margin:8px 0 18px;line-height:1.5}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th{background:#edf1f5;color:#173f6f;text-align:left;padding:12px 9px;border-bottom:1px solid #cfd5dc;white-space:nowrap}td{padding:11px 9px;border-bottom:1px solid #d9dde3;vertical-align:top}.recommended{color:var(--green);font-weight:700}.excluded{color:var(--red);font-weight:700}.conditional{color:var(--orange);font-weight:700}.planned{color:#244c7a;font-weight:700}ul{margin:8px 0 0 20px;padding:0}li{margin:6px 0;line-height:1.35}.note{font-size:12px;color:var(--muted);margin-top:18px}.logic{border-top:1px solid var(--line);margin-top:18px;padding-top:15px;font-size:13px;color:#4b5563}footer{text-align:center;color:#7a8492;font-size:13px;padding:0 10px 30px}@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:580px){.grid{grid-template-columns:1fr}.card{padding:17px}header h1{font-size:25px}}
+</style>
+</head>
+<body>
+<header><h1>Entscheidungshilfe Glasfasertiefbau</h1><p>Anwendung zur multikriteriellen Auswahl geeigneter Tiefbauverfahren</p></header>
+<main>
+<section class="card"><h2>1. Projektdaten</h2><div class="grid">
+<div class="field"><label for="projectName">Projektname</label><input id="projectName" type="text" value="Beispielprojekt"></div>
+<div class="field"><label for="length">Trassenlänge in m</label><input id="length" type="number" min="1" step="1" value="300"></div>
+<div class="field"><label for="planned">Geplantes Verfahren</label><select id="planned"></select></div>
+</div></section>
+<section class="card"><h2>2. Randbedingungen des Bauabschnitts</h2><div class="grid">
+<div class="field"><label for="haCrossings">Anzahl Querungen für Hausanschlüsse</label><select id="haCrossings"><option value="none">keine</option><option value="few">1–4</option><option value="many">über 5</option></select></div>
+<div class="field"><label for="trialPit">Suchschachtung ausgeführt?</label><select id="trialPit"><option value="yes">ja</option><option value="no" selected>nein</option></select></div>
+<div class="field"><label for="permitExclusion">Durch Genehmigung ausgeschlossen</label><select id="permitExclusion"></select></div>
+<div class="field"><label for="specialCrossing">Sonderquerung?</label><select id="specialCrossing"><option value="no" selected>nein</option><option value="yes">ja</option></select></div>
+<div class="field"><label for="bridge">Geeignete Brücke vorhanden?</label><select id="bridge"><option value="yes">ja</option><option value="no" selected>nein</option></select></div>
+<div class="field"><label for="soil">Bodenklasse</label><select id="soil"><option value="1">1 – Oberboden / Mutterboden</option><option value="2">2 – fließende Bodenarten</option><option value="3" selected>3 – leicht lösbare Bodenarten</option><option value="4">4 – mittelschwer lösbare Bodenarten</option><option value="5">5 – schwer lösbare Bodenarten</option><option value="6">6 – leicht lösbarer Fels / vergleichbare Böden</option><option value="7">7 – schwer lösbarer Fels</option></select></div>
+<div class="field"><label for="utilities">Medienbestand</label><select id="utilities"><option value="none">keine Medien</option><option value="low">gering (1 - 3)</option><option value="high">hoch (&gt; 3)</option><option value="unknown">unbekannt</option></select></div>
+<div class="field"><label for="surface">Oberfläche</label><select id="surface"><option value="unpaved">unbefestigt</option><option value="paving">Pflaster</option><option value="concrete">Beton</option><option value="asphalt" selected>Asphalt</option></select></div>
+<div class="field"><label for="route">Trassenlage</label><select id="route">
+<option value="terrain">Gelände</option>
+<option value="ditch">Mulde</option>
+<option value="ditchDrainage">Mulde mit Entwässerung</option>
+<option value="shoulder">Bankett</option>
+<option value="cyclePath">Fuß-/Radweg</option>
+<option value="road" selected>Fahrbahn</option>
+</select></div>
+
+<div class="field"><label for="traffic">Verkehrsbelastung</label><select id="traffic"><option value="none">keine</option><option value="low">gering</option><option value="medium" selected>mittel</option><option value="high">hoch</option></select></div>
+<div class="field"><label for="density">Bebauungsdichte / Arbeitsraum</label><select id="density"><option value="low">gering / großzügig</option><option value="medium" selected>mittel</option><option value="high">hoch / eng</option></select></div>
+<div class="field"><label for="dimension">Rohrdimension</label><select id="dimension"><option value="lt100">DN &lt; 100</option><option value="100_160">DN 100–160</option><option value="160_320" selected>DN 160–320</option><option value="gt320">DN &gt; 320</option></select></div>
+<div class="field"><label for="season">Jahreszeit</label><select id="season"><option value="spring" selected>Frühling</option><option value="summer">Sommer</option><option value="autumn">Herbst</option><option value="winter">Winter</option></select></div>
+</div><div class="buttons"><button class="primary" id="calculateBtn">Berechnen</button><button class="secondary" id="resetBtn">Zurücksetzen</button></div></section>
+<section class="card" id="resultCard"><h2>3. Ergebnis</h2><div class="summary" id="summary">Bitte Randbedingungen eingeben und auf „Berechnen“ klicken.</div><div class="table-wrap"><table><thead><tr><th>Rang</th><th>Verfahren</th><th>Gesamtwert in Punkten</th><th>Ausführungssicherheit</th><th>Status</th></tr></thead><tbody id="resultsBody"></tbody></table></div><h3>Begründungen / Ausschlüsse</h3><ul id="reasons"></ul></section>
+</main><footer></footer>
+<script>
+const PROCEDURES={open:"Offene Grabenbauweise",mill:"Fräsverfahren",plough:"Pflugverfahren",trench:"Trenchingverfahren",rocket:"Pressbbohrverfahren / Erdrakete",hdd:"Horizontalspülbohrverfahren",bridge:"Brückenanhängung"};
+const mainWeights={technical:34.92,economic:36.20,approval:17.53,risk:11.34};
+
+const subWeights={
+technical:{soil:26.63,utilities:37.62,density:20.31,haCrossings:15.44},
+economic:{directCosts:40.12,speed:43.37,surface:16.51},
+approval:{permitDifficulty:47.46,traffic:28.53,season:24.01},
+risk:{unplannedStops:33.91,unclearInventory:32.33,technicalProblems:33.77}
+};
+
+const matrices={
+soil:{
+"1":{open:5,mill:5,plough:5,trench:5,rocket:5,hdd:5,bridge:3},
+"2":{open:3,mill:0,plough:2,trench:0,rocket:0,hdd:2,bridge:3},
+"3":{open:5,mill:0,plough:5,trench:5,rocket:0,hdd:2,bridge:3},
+"4":{open:4,mill:4,plough:3,trench:3,rocket:3,hdd:4,bridge:3},
+"5":{open:4,mill:3,plough:1,trench:1,rocket:1,hdd:4,bridge:3},
+"6":{open:3,mill:2,plough:0,trench:1,rocket:1,hdd:4,bridge:3},
+"7":{open:2,mill:0,plough:0,trench:0,rocket:0,hdd:4,bridge:3}
+},
+utilities:{
+none:{open:5,mill:5,plough:5,trench:5,rocket:5,hdd:5,bridge:3},
+low:{open:4,mill:3,plough:3,trench:3,rocket:2,hdd:2,bridge:3},
+high:{open:3,mill:0,plough:0,trench:0,rocket:0,hdd:1,bridge:3},
+unknown:{open:2,mill:0,plough:0,trench:0,rocket:0,hdd:0,bridge:3}
+},
+density:{
+low:{open:5,mill:5,plough:5,trench:5,rocket:5,hdd:5,bridge:3},
+medium:{open:4,mill:4,plough:3,trench:4,rocket:4,hdd:3,bridge:3},
+high:{open:3,mill:3,plough:1,trench:4,rocket:4,hdd:0,bridge:3}
+},
+haCrossings:{
+none:{open:5,mill:5,plough:5,trench:5,rocket:5,hdd:5,bridge:3},
+few:{open:5,mill:3,plough:2,trench:4,rocket:0,hdd:3,bridge:3},
+many:{open:5,mill:2,plough:0,trench:4,rocket:0,hdd:1,bridge:3}
+},
+directCosts:{
+fixed:{open:1,mill:3,plough:5,trench:3,rocket:4,hdd:2,bridge:3}
+},
+speed:{
+fixed:{open:1,mill:4,plough:5,trench:4,rocket:2,hdd:3,bridge:1}
+},
+surface:{
+unpaved:{open:4,mill:5,plough:5,trench:0,rocket:5,hdd:5,bridge:5},
+paving:{open:2,mill:0,plough:0,trench:0,rocket:5,hdd:5,bridge:5},
+concrete:{open:3,mill:0,plough:0,trench:5,rocket:5,hdd:5,bridge:5},
+asphalt:{open:2,mill:0,plough:0,trench:4,rocket:5,hdd:5,bridge:5}
+},
+permitDifficulty:{
+fixed:{open:5,mill:4,plough:3,trench:4,rocket:3,hdd:2,bridge:1}
+},
+traffic:{
+none:{open:5,mill:5,plough:5,trench:5,rocket:5,hdd:5,bridge:5},
+low:{open:4,mill:5,plough:5,trench:5,rocket:5,hdd:5,bridge:5},
+medium:{open:3,mill:3,plough:5,trench:3,rocket:5,hdd:5,bridge:4},
+high:{open:1,mill:2,plough:5,trench:2,rocket:5,hdd:5,bridge:3}
+},
+season:{
+fixed:{open:1,mill:4,plough:3,trench:4,rocket:5,hdd:4,bridge:5}
+}
+};
+function fillProcedureSelects(){planned.innerHTML="";permitExclusion.innerHTML='<option value="none">kein Verfahren</option>';Object.entries(PROCEDURES).forEach(([k,v])=>{planned.insertAdjacentHTML("beforeend",`<option value="${k}">${v}</option>`);permitExclusion.insertAdjacentHTML("beforeend",`<option value="${k}">${v}</option>`)});planned.value="open"}
+function val(id){return document.getElementById(id).value}function inputs(){return{projectName:val("projectName").trim()||"Ohne Bezeichnung",length:Math.max(0,Number(val("length")||0)),planned:val("planned"),haCrossings:val("haCrossings"),trialPit:val("trialPit"),permitExclusion:val("permitExclusion"),specialCrossing:val("specialCrossing"),bridge:val("bridge"),soil:val("soil"),utilities:val("utilities"),surface:val("surface"),route:val("route"),traffic:val("traffic"),density:val("density"),dimension:val("dimension"),season:val("season")}}
+function exclusionsFor(p,x){
+const r=[];
+
+// Projektbezogener Genehmigungsausschluss
+if(x.permitExclusion===p)r.push("durch Genehmigung ausgeschlossen");
+
+// Offener Tiefbau
+if(p==="open"&&x.specialCrossing==="yes")r.push("Sonderquerung vorhanden");
+if(p==="open"&&x.route==="ditchDrainage")r.push("Trassenlage Mulde mit Entwässerung");
+
+// Fräsen
+if(p==="mill"&&x.soil==="2")r.push("Bodenklasse 2");
+if(p==="mill"&&x.soil==="3")r.push("Bodenklasse 3");
+if(p==="mill"&&x.soil==="7")r.push("Bodenklasse 7");
+if(p==="mill"&&x.utilities==="unknown")r.push("Medienbestand unbekannt");
+if(p==="mill"&&x.utilities==="high")r.push("Medienbestand hoch");
+if(p==="mill"&&x.surface!=="unpaved")r.push("Fräsen ist im Modell nur bei unbefestigter Oberfläche zulässig");
+if(p==="mill"&&x.dimension==="gt320")r.push("Rohrdimension über DN 320");
+if(p==="mill"&&x.specialCrossing==="yes")r.push("Sonderquerung vorhanden");
+if(p==="mill"&&x.route==="ditchDrainage")r.push("Trassenlage Mulde mit Entwässerung");
+if(p==="mill"&&x.length<100&&x.haCrossings!=="none")r.push("Bei Trassenlängen unter 100 m sind keine Hausanschlussquerungen zulässig");
+if(p==="mill"&&x.length<300&&x.haCrossings==="many")r.push("Bei Trassenlängen unter 300 m sind über 5 Hausanschlussquerungen ausgeschlossen");
+
+// Pflugverfahren
+if(p==="plough"&&x.soil==="7")r.push("Bodenklasse 7");
+if(p==="plough"&&x.soil==="6")r.push("Bodenklasse 6");
+if(p==="plough"&&x.length<100)r.push("Trassenlänge unter 100 m");
+if(p==="plough"&&x.utilities==="unknown")r.push("Medienbestand unbekannt");
+if(p==="plough"&&x.utilities==="high")r.push("Medienbestand hoch");
+if(p==="plough"&&x.surface!=="unpaved")r.push("Pflugverfahren ist nur bei unbefestigter Oberfläche zulässig");
+if(p==="plough"&&x.dimension==="gt320")r.push("Rohrdimension über DN 320");
+if(p==="plough"&&x.specialCrossing==="yes")r.push("Sonderquerung vorhanden");
+if(p==="plough"&&x.route==="ditchDrainage")r.push("Trassenlage Mulde mit Entwässerung");
+if(p==="plough"&&x.route==="shoulder")r.push("Trassenlage Bankett");
+if(p==="plough"&&x.route==="cyclePath")r.push("Trassenlage Fuß-/Radweg");
+if(p==="plough"&&x.route==="road")r.push("Trassenlage Fahrbahn");
+if(p==="plough"&&x.haCrossings!=="none")r.push("Hausanschlussquerungen / Abzweige vorhanden");
+
+// Trenching
+if(p==="trench"&&x.soil==="7")r.push("Bodenklasse 7");
+if(p==="trench"&&x.soil==="2")r.push("Bodenklasse 2");
+if(p==="trench"&&x.length<100)r.push("Trassenlänge unter 100 m");
+if(p==="trench"&&x.utilities==="high")r.push("Medienbestand hoch");
+if(p==="trench"&&x.utilities==="unknown")r.push("Medienbestand unbekannt");
+if(p==="trench"&&x.surface==="unpaved")r.push("Trenching bei unbefestigter Oberfläche ausgeschlossen");
+if(p==="trench"&&x.surface==="paving")r.push("Trenching bei Pflasteroberfläche ausgeschlossen");
+if(p==="trench"&&x.dimension!=="lt100")r.push("Trenching ist nur bis DN 100 vorgesehen");
+if(p==="trench"&&x.specialCrossing==="yes")r.push("Sonderquerung vorhanden");
+if(p==="trench"&&!["cyclePath","road"].includes(x.route))r.push("Trenching ist im Modell nur im Fuß-/Radweg oder in der Fahrbahn zulässig");
+
+// Pressbohrung / Erdrakete
+if(p==="rocket"&&x.soil==="7")r.push("Bodenklasse 7");
+if(p==="rocket"&&x.soil==="3")r.push("Bodenklasse 3");
+if(p==="rocket"&&x.length>25)r.push("Trassenlänge über 25 m");
+if(p==="rocket"&&x.utilities==="unknown")r.push("Medienbestand unbekannt");
+if(p==="rocket"&&x.utilities==="high")r.push("Medienbestand hoch");
+if(p==="rocket"&&["160_320","gt320"].includes(x.dimension))r.push("Rohrdimension über DN 160");
+// In der Transformationsfunktion mit 0 bewertet = Ausschluss
+if(p==="rocket"&&x.haCrossings!=="none")r.push("Hausanschlussquerungen / Abzweige vorhanden");
+
+// HDD-Spülbohrung
+if(p==="hdd"&&x.length<50)r.push("Trassenlänge unter 50 m");
+if(p==="hdd"&&x.length<100&&x.haCrossings!=="none")r.push("Bei Trassenlängen unter 100 m sind keine Hausanschlussquerungen zulässig");
+if(p==="hdd"&&x.length<300&&x.haCrossings==="many")r.push("Bei Trassenlängen unter 300 m sind über 5 Hausanschlussquerungen ausgeschlossen");
+if(p==="hdd"&&x.utilities==="unknown")r.push("Medienbestand unbekannt");
+if(p==="hdd"&&x.density==="high")r.push("unzureichender Arbeitsraum / hohe Bebauungsdiche");
+if(p==="hdd"&&x.dimension==="gt320")r.push("Rohrdimension über DN 320");
+
+// Brückenanhängung
+if(p==="bridge"&&x.bridge==="no")r.push("keine geeignete Brücke vorhanden");
+
+return r;
+}
+const riskMatrices={
+  k1:{open:5,mill:3,plough:5,trench:5,rocket:3,hdd:1,bridge:1},
+  k2:{
+    none:{open:5,mill:5,plough:5,trench:5,rocket:5,hdd:5,bridge:5},
+    low:{open:5,mill:5,plough:5,trench:5,rocket:5,hdd:5,bridge:5},
+    medium:{open:3,mill:3,plough:5,trench:5,rocket:5,hdd:5,bridge:5},
+    high:{open:1,mill:3,plough:5,trench:3,rocket:3,hdd:3,bridge:3}
+  },
+  k3:{
+    spring:{open:5,mill:5,plough:5,trench:5,rocket:5,hdd:5,bridge:5},
+    summer:{open:5,mill:5,plough:5,trench:5,rocket:5,hdd:5,bridge:5},
+    autumn:{open:3,mill:5,plough:3,trench:3,rocket:5,hdd:3,bridge:5},
+    winter:{open:1,mill:3,plough:1,trench:1,rocket:3,hdd:3,bridge:3}
+  },
+  k8Inventory:{
+    yes:{open:5,mill:5,plough:3,trench:3,rocket:3,hdd:1,bridge:5},
+    no:{open:3,mill:3,plough:1,trench:1,rocket:1,hdd:3,bridge:5}
+  },
+  k8Soil:{open:5,mill:5,plough:3,trench:3,rocket:1,hdd:4,bridge:5},
+  k9Equipment:{open:5,mill:5,plough:3,trench:3,rocket:3,hdd:1,bridge:5},
+  k10Cable:{
+    none:{open:5,mill:5,plough:5,trench:5,rocket:3,hdd:3,bridge:5},
+    low:{open:5,mill:5,plough:5,trench:5,rocket:3,hdd:1,bridge:5},
+    high:{open:5,mill:3,plough:5,trench:3,rocket:1,hdd:1,bridge:5},
+    unknown:{open:3,mill:0,plough:0,trench:0,rocket:0,hdd:0,bridge:3}
+  }
+};
+// Untergewichtungen der Störungskategorien:
+const riskCategoryWeights={
+  unplanned:{k1:10.30,k2:86.87,k3:2.83},
+  unclearInventory:{k8Part1:100.00},
+  technical:{k8:57.14,k9:28.57,k10:14.29}
+};
+
+function riskScore(p,x){
+  const unplanned=(riskCategoryWeights.unplanned.k1*riskMatrices.k1[p]+riskCategoryWeights.unplanned.k2*riskMatrices.k2[x.traffic][p]+riskCategoryWeights.unplanned.k3*riskMatrices.k3[x.season][p])/100;
+  const unclear=riskMatrices.k8Inventory[x.trialPit][p];
+  const technical=(riskCategoryWeights.technical.k8*riskMatrices.k8Soil[p]+riskCategoryWeights.technical.k9*riskMatrices.k9Equipment[p]+riskCategoryWeights.technical.k10*riskMatrices.k10Cable[x.utilities][p])/100;
+  const total=(subWeights.risk.unplannedStops*unplanned+subWeights.risk.unclearInventory*unclear+subWeights.risk.technicalProblems*technical)/100;
+return {total,unplanned,unclear,technical};
+}
+
+function score(p,x){
+const tech=(subWeights.technical.soil*matrices.soil[x.soil][p]+subWeights.technical.utilities*matrices.utilities[x.utilities][p]+subWeights.technical.density*matrices.density[x.density][p]+subWeights.technical.haCrossings*matrices.haCrossings[x.haCrossings][p])/100;
+const econ=(subWeights.economic.directCosts*matrices.directCosts.fixed[p]+subWeights.economic.speed*matrices.speed.fixed[p]+subWeights.economic.surface*matrices.surface[x.surface][p])/100;
+const approval=(subWeights.approval.permitDifficulty*matrices.permitDifficulty.fixed[p]+subWeights.approval.traffic*matrices.traffic[x.traffic][p]+subWeights.approval.season*matrices.season.fixed[p])/100;
+const r=riskScore(p,x);
+const total=mainWeights.technical*(tech/5)+mainWeights.economic*(econ/5)+mainWeights.approval*(approval/5)+mainWeights.risk*(r.total/5);
+return {total:Math.max(0,Math.min(100,total)),risk:r};
+}
+function fmt(n){return n.toFixed(1).replace('.',',')}
+function calculate(){const x=inputs(),res=[],all=[];Object.keys(PROCEDURES).forEach(p=>{const ex=exclusionsFor(p,x);if(ex.length){res.push({p,excluded:true,reasons:ex});ex.forEach(a=>all.push(`${PROCEDURES[p]} ausgeschlossen: ${a}.`))}else{const sc=score(p,x);res.push({p,excluded:false,utility:sc.total,risk:sc.risk})}});const ok=res.filter(a=>!a.excluded).sort((a,b)=>b.utility-a.utility),ordered=[...ok,...res.filter(a=>a.excluded)],win=ok[0];resultsBody.innerHTML="";ordered.forEach((a,i)=>{const isPlanned=a.p===x.planned;let st,cl;if(a.excluded){st="ausgeschlossen";cl="excluded"}else if(i===0){st=isPlanned?"empfohlen / geplant":"empfohlen";cl="recommended"}else if(isPlanned){st="geplant";cl="planned"}else{st="geeignet";cl="conditional"}const riskPercent=a.excluded?'–':fmt(a.risk.total/5*100)+' %';
+resultsBody.insertAdjacentHTML("beforeend",`<tr><td>${a.excluded?'–':i+1}</td><td>${PROCEDURES[a.p]}${isPlanned?" <span class='planned'>(geplant)</span>":""}</td><td>${a.excluded?'–':fmt(a.utility)}</td><td>${riskPercent}</td><td class="${cl}">${st}</td></tr>`)});if(win){const pr=res.find(a=>a.p===x.planned);summary.innerHTML=`<strong>Projekt:</strong> ${x.projectName}<br><strong>Empfohlenes Verfahren:</strong> ${PROCEDURES[win.p]}<br><strong>Gesamtwert:</strong> ${fmt(win.utility)} Punkte<br><strong>Ausführungsrisiko (transformierter Eignungswert):</strong> ${fmt(win.risk.total/5*100)} %<br><strong>Geplantes Verfahren:</strong> ${PROCEDURES[x.planned]} ${pr.excluded?'ist ausgeschlossen.':'erreicht '+fmt(pr.utility)+' Punkte.'}`}else summary.innerHTML=`<strong>Projekt:</strong> ${x.projectName}<br><strong>Kein Verfahren bleibt nach den Ausschlusskriterien übrig.</strong>`;reasons.innerHTML=all.length?all.map(t=>`<li>${t}</li>`).join(''):'<li>Keine harten Ausschlusskriterien ausgelöst.</li>';if(win)reasons.insertAdjacentHTML("beforeend",`<li>${PROCEDURES[win.p]}: höchster Gesamtwert unter Einbeziehung des Ausführungsrisikos als reguläres AHP-Hauptkriterium.</li>`);resultCard.scrollIntoView({behavior:'smooth',block:'start'})}
+function resetForm(){projectName.value='Beispielprojekt';length.value='300';planned.value='open';haCrossings.value='none';trialPit.value='no';permitExclusion.value='none';specialCrossing.value='no';bridge.value='no';soil.value='3';utilities.value='low';surface.value='asphalt';route.value='road';traffic.value='medium';density.value='medium';dimension.value='160_320';season.value='spring';summary.textContent='Bitte Randbedingungen eingeben und auf „Berechnen“ klicken.';resultsBody.innerHTML='';reasons.innerHTML='';window.scrollTo({top:0,behavior:'smooth'})}
+fillProcedureSelects();calculateBtn.addEventListener('click',calculate);resetBtn.addEventListener('click',resetForm);calculate();
+</script>
+</body></html>
